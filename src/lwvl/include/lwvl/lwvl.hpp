@@ -1,6 +1,5 @@
 #pragma once
 
-// Figure out how to make this library independent.
 #include <glad/gl.h>
 
 #include <fstream>
@@ -23,155 +22,157 @@ namespace lwvl {
     class VertexArray;
 
     enum class Attachment {
-        Color = GL_COLOR_ATTACHMENT0,
-        Depth = GL_DEPTH_ATTACHMENT,
+        Color   = GL_COLOR_ATTACHMENT0,
+        Depth   = GL_DEPTH_ATTACHMENT,
         Stencil = GL_STENCIL_ATTACHMENT
     };
 
     enum class ByteFormat {
-        UnsignedByte = GL_UNSIGNED_BYTE,
-        Byte = GL_BYTE,
-        UnsignedShort = GL_UNSIGNED_SHORT,
-        Short = GL_SHORT,
-        UnsignedInt = GL_UNSIGNED_INT,
-        Int = GL_INT,
-        HalfFloat = GL_HALF_FLOAT,
-        Float = GL_FLOAT,
-        Fixed = GL_FIXED,
-        Double = GL_DOUBLE,
-        Int_2_10_10_10 = GL_INT_2_10_10_10_REV,
-        UnsignedInt_2_10_10_10 = GL_UNSIGNED_INT_2_10_10_10_REV,
+        UnsignedByte            = GL_UNSIGNED_BYTE,
+        Byte                    = GL_BYTE,
+        UnsignedShort           = GL_UNSIGNED_SHORT,
+        Short                   = GL_SHORT,
+        UnsignedInt             = GL_UNSIGNED_INT,
+        Int                     = GL_INT,
+        HalfFloat               = GL_HALF_FLOAT,
+        Float                   = GL_FLOAT,
+        Fixed                   = GL_FIXED,
+        Double                  = GL_DOUBLE,
+        Int_2_10_10_10          = GL_INT_2_10_10_10_REV,
+        UnsignedInt_2_10_10_10  = GL_UNSIGNED_INT_2_10_10_10_REV,
         UnsignedInt_10F_11F_11F = GL_UNSIGNED_INT_10F_11F_11F_REV
     };
 
     enum class ChannelLayout {
-        Red = GL_RED,
-        RG = GL_RG,
-        RGB = GL_RGB,
-        BGR = GL_BGR,
+        Red  = GL_RED,
+        RG   = GL_RG,
+        RGB  = GL_RGB,
+        BGR  = GL_BGR,
         RGBA = GL_RGBA,
         BGRA = GL_BGRA,
 
-        R8 = GL_R8,
-        R16 = GL_R16,
-        RG8 = GL_RG8,
-        RG16 = GL_RG16,
-        RGB8 = GL_RGB8,
-        RGBA2 = GL_RGBA2,
-        RGBA4 = GL_RGBA4,
-        RGBA8 = GL_RGBA8,
+        R8     = GL_R8,
+        R16    = GL_R16,
+        RG8    = GL_RG8,
+        RG16   = GL_RG16,
+        RGB8   = GL_RGB8,
+        RGBA2  = GL_RGBA2,
+        RGBA4  = GL_RGBA4,
+        RGBA8  = GL_RGBA8,
         RGBA16 = GL_RGBA16,
 
         // Half Float Formats
-        R16F = GL_R16F,
-        RG16F = GL_RG16F,
-        RGB16F = GL_RGB16F,
+        R16F    = GL_R16F,
+        RG16F   = GL_RG16F,
+        RGB16F  = GL_RGB16F,
         RGBA16F = GL_RGBA16F,
 
         // Full Float Formats
-        R32F = GL_R32F,
-        RG32F = GL_RG32F,
-        RGB32F = GL_RGB32F,
+        R32F    = GL_R32F,
+        RG32F   = GL_RG32F,
+        RGB32F  = GL_RGB32F,
         RGBA32F = GL_RGBA32F,
 
         // Signed Integer Formats
-        R8I = GL_R8I,
-        RG8I = GL_RG8I,
-        RGB8I = GL_RGB8I,
+        R8I    = GL_R8I,
+        RG8I   = GL_RG8I,
+        RGB8I  = GL_RGB8I,
         RGBA8I = GL_RGBA8I,
 
-        R16I = GL_R16I,
-        RG16I = GL_RG16I,
-        RGB16I = GL_RGB16I,
+        R16I    = GL_R16I,
+        RG16I   = GL_RG16I,
+        RGB16I  = GL_RGB16I,
         RGBA16I = GL_RGBA16I,
 
-        R32I = GL_R32I,
-        RG32I = GL_RG32I,
-        RGB32I = GL_RGB32I,
+        R32I    = GL_R32I,
+        RG32I   = GL_RG32I,
+        RGB32I  = GL_RGB32I,
         RGBA32I = GL_RGBA32I,
 
         // Unsigned Integer Formats
-        R8UI = GL_R8UI,
-        RG8UI = GL_RG8UI,
-        RGB8UI = GL_RGB8UI,
+        R8UI    = GL_R8UI,
+        RG8UI   = GL_RG8UI,
+        RGB8UI  = GL_RGB8UI,
         RGBA8UI = GL_RGBA8UI,
 
-        R16UI = GL_R16UI,
-        RG16UI = GL_RG16UI,
-        RGB16UI = GL_RGB16UI,
+        R16UI    = GL_R16UI,
+        RG16UI   = GL_RG16UI,
+        RGB16UI  = GL_RGB16UI,
         RGBA16UI = GL_RGBA16UI,
 
-        R32UI = GL_R32UI,
-        RG32UI = GL_RG32UI,
-        RGB32UI = GL_RGB32UI,
+        R32UI    = GL_R32UI,
+        RG32UI   = GL_RG32UI,
+        RGB32UI  = GL_RGB32UI,
         RGBA32UI = GL_RGBA32UI,
     };
 
     enum class ChannelOrder {
-        Red = GL_RED,
-        RG = GL_RG,
-        RGB = GL_RGB,
-        BGR = GL_BGR,
-        RGBA = GL_RGBA,
-        BGRA = GL_BGRA,
-        StencilIndex = GL_STENCIL_INDEX,
+        Red            = GL_RED,
+        RG             = GL_RG,
+        RGB            = GL_RGB,
+        BGR            = GL_BGR,
+        RGBA           = GL_RGBA,
+        BGRA           = GL_BGRA,
+        StencilIndex   = GL_STENCIL_INDEX,
         DepthComponent = GL_DEPTH_COMPONENT,
-        DepthStencil = GL_DEPTH_STENCIL
+        DepthStencil   = GL_DEPTH_STENCIL
     };
 
     enum class Filter {
-        Linear = GL_LINEAR,
+        Linear  = GL_LINEAR,
         Nearest = GL_NEAREST
     };
 
     enum class PrimitiveMode {
-        Points = GL_POINTS,
-        Lines = GL_LINES,
-        LineLoop = GL_LINE_LOOP,
-        LineStrip = GL_LINE_STRIP,
-        LineStripAdjacency = GL_LINE_STRIP_ADJACENCY,
-        Triangles = GL_TRIANGLES,
-        TriangleFan = GL_TRIANGLE_FAN,
-        TriangleStrip = GL_TRIANGLE_STRIP,
+        Points                 = GL_POINTS,
+        Lines                  = GL_LINES,
+        LineLoop               = GL_LINE_LOOP,
+        LineStrip              = GL_LINE_STRIP,
+        LineStripAdjacency     = GL_LINE_STRIP_ADJACENCY,
+        Triangles              = GL_TRIANGLES,
+        TriangleFan            = GL_TRIANGLE_FAN,
+        TriangleStrip          = GL_TRIANGLE_STRIP,
         TriangleStripAdjacency = GL_TRIANGLE_STRIP_ADJACENCY,
-        TrianglesAdjacency = GL_TRIANGLES_ADJACENCY,
-        Quads = GL_QUADS
+        TrianglesAdjacency     = GL_TRIANGLES_ADJACENCY,
+        Quads                  = GL_QUADS
     };
 
     namespace bits {
         constexpr GLbitfield None = 0;
+
         typedef enum GLbitfield {
-            Dynamic = GL_DYNAMIC_STORAGE_BIT,
-            MapRead = GL_MAP_READ_BIT,
-            MapWrite = GL_MAP_WRITE_BIT,
+            Dynamic       = GL_DYNAMIC_STORAGE_BIT,
+            MapRead       = GL_MAP_READ_BIT,
+            MapWrite      = GL_MAP_WRITE_BIT,
             MapPersistent = GL_MAP_PERSISTENT_BIT,
-            MapCoherent = GL_MAP_COHERENT_BIT,
-            Client = GL_CLIENT_STORAGE_BIT
+            MapCoherent   = GL_MAP_COHERENT_BIT,
+            Client        = GL_CLIENT_STORAGE_BIT
         } UsageBits;
     }
 
     class Buffer {
     public:
         enum class Target {
-            Array = GL_ARRAY_BUFFER,
+            Array   = GL_ARRAY_BUFFER,
             Element = GL_ELEMENT_ARRAY_BUFFER,
             Texture = GL_TEXTURE_BUFFER,
             //Uniform = GL_UNIFORM_BUFFER,
-            Shader = GL_SHADER_STORAGE_BUFFER,
+            Shader  = GL_SHADER_STORAGE_BUFFER,
         };
 
         enum class IndexedTarget {
-            AtomicCounter = GL_ATOMIC_COUNTER_BUFFER,
-            ShaderStorage = GL_SHADER_STORAGE_BUFFER,
+            AtomicCounter     = GL_ATOMIC_COUNTER_BUFFER,
+            ShaderStorage     = GL_SHADER_STORAGE_BUFFER,
             TransformFeedback = GL_TRANSFORM_FEEDBACK_BUFFER,
-            Uniform = GL_UNIFORM_BUFFER,
+            Uniform           = GL_UNIFORM_BUFFER,
         };
 
-        enum class Usage : GLenum {
-            Static = GL_STATIC_DRAW,
+        enum class Usage {
+            Static  = GL_STATIC_DRAW,
             Dynamic = GL_DYNAMIC_DRAW,
-            Stream = GL_STREAM_DRAW
+            Stream  = GL_STREAM_DRAW
         };
+
     private:
         class ID {
             static GLuint reserve();
@@ -200,51 +201,51 @@ namespace lwvl {
 
         Buffer(Buffer &&) noexcept = default;
 
-        Buffer &operator=(Buffer const &) = default;
+        Buffer& operator=(Buffer const &) = default;
 
-        Buffer &operator=(Buffer &&) noexcept = default;
+        Buffer& operator=(Buffer &&) noexcept = default;
 
-        template<typename T>
+        template <typename T>
         void construct(T const *data, const GLsizeiptr size, const Usage usage = Usage::Dynamic) {
             glNamedBufferData(id(), size, data, std::to_underlying(usage));
         }
 
-        template<typename T, std::size_t N>
+        template <typename T, std::size_t N>
         void construct(const std::span<T, N> data, const Usage usage = Usage::Dynamic) {
             glNamedBufferData(id(), static_cast<GLsizeiptr>(data.size_bytes()), data.data(), std::to_underlying(usage));
         }
 
-        template<class Iterator>
+        template <class Iterator>
         void construct(Iterator first, Iterator last, const Usage usage = Usage::Dynamic) {
             glNamedBufferData(id(), sizeof(*first) * (last - first), &(*first), std::to_underlying(usage));
         }
 
-        template<typename T>
+        template <typename T>
         void store(T const *data, const GLsizeiptr size, const GLbitfield usage = bits::None) {
             glNamedBufferStorage(id(), size, data, usage);
         }
 
-        template<typename T, std::size_t N>
+        template <typename T, std::size_t N>
         void store(const std::span<T, N> data, const GLbitfield usage = bits::None) {
             glNamedBufferStorage(id(), static_cast<GLsizeiptr>(data.size_bytes()), data.data(), usage);
         }
 
-        template<class Iterator>
+        template <class Iterator>
         void store(Iterator first, Iterator last, const GLbitfield usage = bits::None) {
             glNamedBufferStorage(id(), sizeof(*first) * (last - first), &(*first), usage);
         }
 
-        template<typename T>
+        template <typename T>
         void update(T const *data, const GLsizeiptr size, const GLsizei offset = 0) {
             glNamedBufferSubData(id(), offset, size, data);
         }
 
-        template<typename T, std::size_t N>
+        template <typename T, std::size_t N>
         void update(const std::span<T, N> data, const GLintptr offset = 0) {
             glNamedBufferSubData(id(), offset, static_cast<GLsizeiptr>(data.size_bytes()), data.data());
         }
 
-        template<class Iterator>
+        template <class Iterator>
         void update(Iterator first, Iterator last, const GLsizei offset = 0) {
             glNamedBufferSubData(id(), offset, sizeof(*first) * (last - first), &(*first));
         }
@@ -257,50 +258,50 @@ namespace lwvl {
 
     namespace debug {
         enum class Source {
-            API = GL_DEBUG_SOURCE_API,
-            APPLICATION = GL_DEBUG_SOURCE_APPLICATION,
+            API             = GL_DEBUG_SOURCE_API,
+            APPLICATION     = GL_DEBUG_SOURCE_APPLICATION,
             SHADER_COMPILER = GL_DEBUG_SOURCE_SHADER_COMPILER,
-            THIRD_PARTY = GL_DEBUG_SOURCE_THIRD_PARTY,
-            WINDOW_SYSTEM = GL_DEBUG_SOURCE_WINDOW_SYSTEM,
-            OTHER = GL_DEBUG_SOURCE_OTHER,
-            DONT_CARE = GL_DONT_CARE
+            THIRD_PARTY     = GL_DEBUG_SOURCE_THIRD_PARTY,
+            WINDOW_SYSTEM   = GL_DEBUG_SOURCE_WINDOW_SYSTEM,
+            OTHER           = GL_DEBUG_SOURCE_OTHER,
+            DONT_CARE       = GL_DONT_CARE
         };
 
         enum class Type {
             DEPRECATED_BEHAVIOR = GL_DEBUG_TYPE_DEPRECATED_BEHAVIOR,
-            ERROR = GL_DEBUG_TYPE_ERROR,
-            MARKER = GL_DEBUG_TYPE_MARKER,
-            PERFORMANCE = GL_DEBUG_TYPE_PERFORMANCE,
-            PORTABILITY = GL_DEBUG_TYPE_PORTABILITY,
-            POP_GROUP = GL_DEBUG_TYPE_POP_GROUP,
-            PUSH_GROUP = GL_DEBUG_TYPE_PUSH_GROUP,
-            UNDEFINED_BEHAVIOR = GL_DEBUG_TYPE_UNDEFINED_BEHAVIOR,
-            OTHER = GL_DEBUG_TYPE_OTHER,
-            DONT_CARE = GL_DONT_CARE
+            ERROR               = GL_DEBUG_TYPE_ERROR,
+            MARKER              = GL_DEBUG_TYPE_MARKER,
+            PERFORMANCE         = GL_DEBUG_TYPE_PERFORMANCE,
+            PORTABILITY         = GL_DEBUG_TYPE_PORTABILITY,
+            POP_GROUP           = GL_DEBUG_TYPE_POP_GROUP,
+            PUSH_GROUP          = GL_DEBUG_TYPE_PUSH_GROUP,
+            UNDEFINED_BEHAVIOR  = GL_DEBUG_TYPE_UNDEFINED_BEHAVIOR,
+            OTHER               = GL_DEBUG_TYPE_OTHER,
+            DONT_CARE           = GL_DONT_CARE
         };
 
         enum class Severity {
-            LOW = GL_DEBUG_SEVERITY_LOW,
-            MEDIUM = GL_DEBUG_SEVERITY_MEDIUM,
-            HIGH = GL_DEBUG_SEVERITY_HIGH,
+            LOW          = GL_DEBUG_SEVERITY_LOW,
+            MEDIUM       = GL_DEBUG_SEVERITY_MEDIUM,
+            HIGH         = GL_DEBUG_SEVERITY_HIGH,
             NOTIFICATION = GL_DEBUG_SEVERITY_NOTIFICATION,
-            DONT_CARE = GL_DONT_CARE
+            DONT_CARE    = GL_DONT_CARE
         };
 
-#ifdef _WIN32
+        #ifdef _WIN32
         using LWVLDebugProc = void (__stdcall *)(
-#else
+            #else
             using LWVLDebugProc = void(*)(
-#endif
-            Source source, Type type, Severity severity,
-            unsigned int id, int length, const char *message,
-            const void *userState
+            #endif
+            Source       source, Type type, Severity      severity,
+            unsigned int id, int      length, const char *message,
+            const void * userState
         );
 
         class GLEventListener {
-            GLuint m_unusedIDs = 0;
+            GLuint        m_unusedIDs = 0;
             LWVLDebugProc m_callback;
-            void *m_userPtr;
+            void *        m_userPtr;
 
             void assign();
 
@@ -315,16 +316,18 @@ namespace lwvl {
 
             void control(bool enabled);
 
-            void invoke(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *message);
+            void invoke(
+                GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *message
+            ) const;
         };
 
 
-#ifdef _WIN32
+        #ifdef _WIN32
         static void __stdcall glDebugCallback(
-#else
-    static void glDebugCallback(
-#endif
-            GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *message,
+            #else
+            static void glDebugCallback(
+            #endif
+            GLenum      source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *message,
             const void *state
         );
 
@@ -347,7 +350,7 @@ namespace lwvl {
             ~ID();
 
             GLuint id = reserve();
-            bool safe = true;
+            bool   safe = true;
         };
 
         std::shared_ptr<const ID> m_offsite_id = std::make_shared<const ID>();
@@ -375,26 +378,27 @@ namespace lwvl {
 
     struct Region {
         GLsizei length;
-        GLint offset;
+        GLint   offset;
 
         explicit Region(GLsizei l, GLint o = 0);
     };
 
     class Texture {
         friend Framebuffer;
+
     public:
         enum class Target {
-            Texture1D = GL_TEXTURE_1D,
-            Texture1DArray = GL_TEXTURE_1D_ARRAY,
-            Texture2D = GL_TEXTURE_2D,
-            Texture2DMultisample = GL_TEXTURE_2D_MULTISAMPLE,
-            Texture2DArray = GL_TEXTURE_2D_ARRAY,
+            Texture1D                 = GL_TEXTURE_1D,
+            Texture1DArray            = GL_TEXTURE_1D_ARRAY,
+            Texture2D                 = GL_TEXTURE_2D,
+            Texture2DMultisample      = GL_TEXTURE_2D_MULTISAMPLE,
+            Texture2DArray            = GL_TEXTURE_2D_ARRAY,
             Texture2DArrayMultisample = GL_TEXTURE_2D_MULTISAMPLE_ARRAY,
-            TextureRectangle = GL_TEXTURE_RECTANGLE,
-            TextureCubeMap = GL_TEXTURE_CUBE_MAP,
-            TextureCubeMapArray = GL_TEXTURE_CUBE_MAP_ARRAY,
-            Texture3D = GL_TEXTURE_3D,
-            TextureBuffer = GL_TEXTURE_BUFFER
+            TextureRectangle          = GL_TEXTURE_RECTANGLE,
+            TextureCubeMap            = GL_TEXTURE_CUBE_MAP,
+            TextureCubeMapArray       = GL_TEXTURE_CUBE_MAP_ARRAY,
+            Texture3D                 = GL_TEXTURE_3D,
+            TextureBuffer             = GL_TEXTURE_BUFFER
         };
 
         class ID {
@@ -411,17 +415,15 @@ namespace lwvl {
 
     private:
         std::shared_ptr<const ID> m_offsite_id;
-        Target m_target;
+        Target                    m_target;
 
     public:
         [[nodiscard]] GLuint id() const;
 
         [[nodiscard]] Target target() const;
 
-        Texture();  // Default to 2D texture
+        Texture(); // Default to 2D texture
         explicit Texture(Target t);
-
-        // Add view thingy
 
         void bind(GLuint slot);
 
@@ -441,53 +443,53 @@ namespace lwvl {
         void format(Buffer const &, ChannelLayout, GLsizeiptr, GLintptr = 0);
 
         void construct(
-            Region x, GLsizei level,
+            Region             x, GLsizei              level,
             lwvl::ChannelOrder order, lwvl::ByteFormat type,
-            void const *pixels
+            void const *       pixels
         );
 
         void construct(
-            Region x, Region y, GLsizei level,
+            Region             x, Region               y, GLsizei level,
             lwvl::ChannelOrder order, lwvl::ByteFormat type,
-            void const *pixels
+            void const *       pixels
         );
 
         void construct(
-            Region x, Region y, Region z, GLsizei level,
+            Region             x, Region               y, Region z, GLsizei level,
             lwvl::ChannelOrder order, lwvl::ByteFormat type,
-            void const *pixels
+            void const *       pixels
         );
 
         void construct(
-            GLsizei width, GLsizei level,
+            GLsizei            width, GLsizei          level,
             lwvl::ChannelOrder order, lwvl::ByteFormat type,
-            void const *pixels
+            void const *       pixels
         );
 
         void construct(
-            GLsizei width, GLsizei height, GLsizei level,
+            GLsizei            width, GLsizei          height, GLsizei level,
             lwvl::ChannelOrder order, lwvl::ByteFormat type,
-            void const *pixels
+            void const *       pixels
         );
 
         void construct(
-            GLsizei width, GLsizei height, GLsizei depth, GLsizei level,
+            GLsizei            width, GLsizei          height, GLsizei depth, GLsizei level,
             lwvl::ChannelOrder order, lwvl::ByteFormat type,
-            void const *pixels
+            void const *       pixels
         );
     };
 
     namespace details {
         enum class ShaderType {
-            Vertex = GL_VERTEX_SHADER,
-            Fragment = GL_FRAGMENT_SHADER,
-            Geometry = GL_GEOMETRY_SHADER,
-            TessellationControl = GL_TESS_CONTROL_SHADER,
+            Vertex                 = GL_VERTEX_SHADER,
+            Fragment               = GL_FRAGMENT_SHADER,
+            Geometry               = GL_GEOMETRY_SHADER,
+            TessellationControl    = GL_TESS_CONTROL_SHADER,
             TessellationEvaluation = GL_TESS_EVALUATION_SHADER,
-            Compute = GL_COMPUTE_SHADER
+            Compute                = GL_COMPUTE_SHADER
         };
 
-        static std::ostream &operator<<(std::ostream &os, const ShaderType target) {
+        static std::ostream& operator<<(std::ostream &os, ShaderType target) {
             switch (target) {
                 case details::ShaderType::Vertex: os << "vertex";
                     break;
@@ -506,7 +508,7 @@ namespace lwvl {
             return os;
         }
 
-        template<ShaderType target>
+        template <ShaderType target>
         class Shader {
             // Offsite is a little overkill here
             class ID {
@@ -515,21 +517,24 @@ namespace lwvl {
                 }
 
             public:
-                ~ID() { glDeleteShader(id); }
+                ~ID() {
+                    glDeleteShader(id);
+                }
 
                 const GLuint id = reserve();
             };
 
             std::shared_ptr<const ID> m_offsite_id = std::make_shared<const ID>();
+
         public:
             [[nodiscard]] GLuint id() const {
                 return m_offsite_id->id;
             }
 
             explicit Shader(std::string const &source) {
-                const char *src = source.c_str();
+                const char * src = source.c_str();
                 const GLuint so = id();
-                int result;
+                int          result;
                 glShaderSource(so, 1, &src, nullptr);
                 glCompileShader(so);
 
@@ -549,16 +554,15 @@ namespace lwvl {
 
             Shader(Shader &&) noexcept = default;
 
-            Shader &operator=(Shader const &) = default;
+            Shader& operator=(Shader const &) = default;
 
-            Shader &operator=(Shader &&) noexcept = default;
+            Shader& operator=(Shader &&) noexcept = default;
 
             ~Shader() = default;
 
             static std::string readFile(const std::string &path) {
-                // Need to figure out how to handle errors on this.
-                // Compilation acts as a sort of error handling.
-                std::ifstream file(path);
+                // Errors aren't checked: a missing file yields empty source, which fails at compile or link.
+                std::ifstream     file(path);
                 std::stringstream output_stream;
 
                 std::string line;
@@ -566,8 +570,6 @@ namespace lwvl {
                     output_stream << line << '\n';
                 }
 
-                // No need to return std::string&& since we need to copy
-                // from output_stream anyway.
                 return output_stream.str();
             }
 
@@ -584,11 +586,11 @@ namespace lwvl {
     using TessEvaluationShader = details::Shader<details::ShaderType::TessellationEvaluation>;
     using ComputeShader = details::Shader<details::ShaderType::Compute>;
 
-#ifdef _WIN32
+    #ifdef _WIN32
     typedef void (__stdcall *LWVLProgramProc)(
-#else
-        typedef void(*LWVLDebugProc)(
-#endif
+        #else
+        typedef void (*LWVLDebugProc)(
+        #endif
         const void *userState
     );
 
@@ -605,6 +607,7 @@ namespace lwvl {
         [[nodiscard]] int uniformLocation(const char *name) const;
 
         std::shared_ptr<const ID> m_offsite_id = std::make_shared<const ID>();
+
     public:
         [[nodiscard]] GLuint id() const;
 
@@ -614,18 +617,18 @@ namespace lwvl {
 
         Program(Program &&) noexcept = default;
 
-        Program &operator=(Program const &) = default;
+        Program& operator=(Program const &) = default;
 
-        Program &operator=(Program &&) = default;
+        Program& operator=(Program &&) = default;
 
         Uniform uniform(const char *name);
 
-        template<details::ShaderType target>
+        template <details::ShaderType target>
         void attach(details::Shader<target> const &shader) {
             glAttachShader(id(), shader.id());
         }
 
-        template<details::ShaderType target>
+        template <details::ShaderType target>
         void detach(details::Shader<target> const &shader) {
             glDetachShader(id(), shader.id());
         }
@@ -645,6 +648,7 @@ namespace lwvl {
 
     class Uniform {
         GLint m_location = -1;
+
     public:
         Uniform() = default;
 
@@ -654,9 +658,9 @@ namespace lwvl {
 
         Uniform(Uniform &&) = default;
 
-        Uniform &operator=(Uniform const &) = default;
+        Uniform& operator=(Uniform const &) = default;
 
-        Uniform &operator=(Uniform &&) = default;
+        Uniform& operator=(Uniform &&) = default;
 
         // Separate setters since set(1) is ambiguous.
         void setI(GLint);
@@ -692,7 +696,7 @@ namespace lwvl {
         void ortho2D(float aspect);
 
         [[nodiscard]] GLint location() const;
-        [[nodiscard]] bool exists() const;
+        [[nodiscard]] bool  exists() const;
     };
 
     /*
@@ -713,9 +717,8 @@ namespace lwvl {
         void _format(GLuint vao, GLuint index, uint8_t dimensions, ByteFormat type, GLuint offset);
 
         std::shared_ptr<const ID> m_offsite_id = std::make_shared<const ID>();
-    public:
-        unsigned int instances = 1;
 
+    public:
         [[nodiscard]] GLuint id() const;
 
         void bind();
@@ -728,9 +731,9 @@ namespace lwvl {
 
         VertexArray(VertexArray &&) noexcept = default;
 
-        VertexArray &operator=(VertexArray const &) = default;
+        VertexArray& operator=(VertexArray const &) = default;
 
-        VertexArray &operator=(VertexArray &&) noexcept = default;
+        VertexArray& operator=(VertexArray &&) noexcept = default;
 
         ~VertexArray() = default;
 
@@ -754,9 +757,9 @@ namespace lwvl {
 
         void disable(GLuint attribute);
 
-        void drawArrays(PrimitiveMode mode, int count) const;
+        void drawArrays(PrimitiveMode mode, int count, int instances = 1) const;
 
-        void drawElements(PrimitiveMode mode, int count, ByteFormat type) const;
+        void drawElements(PrimitiveMode mode, int count, ByteFormat type, int instances = 1) const;
     };
 
     struct Viewport {

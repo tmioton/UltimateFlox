@@ -10,14 +10,24 @@
 import Common;
 import Input;
 import glfw;
+
 import Boid;
-import Camera;
 import Flock;
-import FlockRenderer;
 import Rectangle;
-import RectangleRenderer;
+import Camera;
+
 import ThreadedAlgorithm;
-import QuadtreeRenderer;
+
+import BufferAllocator;
+import DebugCommon;
+import DebugGeometry;
+import DebugRenderer;
+import DebugWriter;
+import DrawList;
+import FlockRenderer;
+import ImmediateWriter;
+import QuadtreeWriter;
+import WorldBlock;
 
 using namespace lwvl::debug;
 
@@ -178,16 +188,14 @@ int run() {
     //Camera &active_camera {camera};
     Camera &active_camera{static_camera};
 
-    FlockRenderer     renderer{flock_size};
-    QuadtreeRenderer  quadtree_renderer{projection};
-    RectangleRenderer rectangle_renderer{projection, 2};
+    FlockRenderer renderer{flock_size};
 
-    rectangle_renderer.push(bounding_box);
-    auto camera_rectangle_link = rectangle_renderer.push(bounding_box, Color{0.94118f, 0.63529f, 0.00784f, 1.0f});
+    // rectangle_renderer.push(bounding_box);
+    // auto camera_rectangle_link = rectangle_renderer.push(bounding_box, Color{0.94118f, 0.63529f, 0.00784f, 1.0f});
 
-    Model classic_model{loadObject(boidShape, classicIndices, lwvl::PrimitiveMode::Lines), flock_size};
-    Model filled_model{loadObject(boidShape, filledIndices, lwvl::PrimitiveMode::Triangles), flock_size};
-    Model vision_model{loadObject(visionShape, visionIndices, lwvl::PrimitiveMode::Lines), flock_size};
+    Model classic_model{loadObject(boidShape, classicIndices, lwvl::PrimitiveMode::Lines)};
+    Model filled_model{loadObject(boidShape, filledIndices, lwvl::PrimitiveMode::Triangles)};
+    Model vision_model{loadObject(visionShape, visionIndices, lwvl::PrimitiveMode::Lines)};
 
     Model *active_model = &filled_model;
 
@@ -195,10 +203,21 @@ int run() {
     renderer.attachData(&filled_model);
     renderer.attachData(&vision_model);
 
-    DefaultBoidShader default_boid_shader{projection};
-    SpeedDebugShader  speed_debug_shader{projection};
-    VisionShader      vision_shader{projection};
+    DefaultBoidShader default_boid_shader{};
+    SpeedDebugShader  speed_debug_shader{};
+    VisionShader      vision_shader{};
     BoidShader *      active_shader = &default_boid_shader;
+
+    Render::BufferAllocator buffer_allocator;
+
+    WorldBlock world_block;
+    world_block.projection(projection);
+
+    Render::Debug::Geometry             debug_geometry{buffer_allocator};
+    std::vector<Render::Debug::Writer*> debug_writers{};
+    Render::Debug::ImmediateWriter      debug_immediate{};
+
+    Render::Debug::Renderer debug_renderer{};
 
     #ifdef FLOX_SHOW_DEBUG_INFO
     std::cout << "Setup took " << delta(setup_start) << " seconds." << std::endl;
@@ -226,6 +245,8 @@ int run() {
 
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    uint64_t render_tick{0};
     for (int frame_count = 1; !window.should_close(); frame_count++) {
         // Calculate the time since last frame
         const auto dt = static_cast<float>(delta(frame_start));
@@ -277,7 +298,7 @@ int run() {
                         const Vector camera_delta{-cursor_delta * slowdown};
 
                         active_camera.move(camera_delta);
-                        camera_rectangle_link.get().rectangle = active_camera.box();
+                        // camera_rectangle_link.get().rectangle = active_camera.box();
                     },
                     [&](const Input::KeyEvent &event) {
                         if (event.action != Input::Action::Release) {
@@ -304,14 +325,14 @@ int run() {
                             case Key::Space: paused ^= true;
                                 return;
                             case Key::One: if (active_model == &filled_model && active_shader == &default_boid_shader) {
-                                    default_boid_shader.nextColor();
+                                    // default_boid_shader.nextColor();
                                 } else {
                                     active_model = &filled_model;
                                 }
                                 return;
                             case Key::Two: if (active_model == &classic_model && active_shader == &
                                     default_boid_shader) {
-                                    default_boid_shader.nextColor();
+                                    // default_boid_shader.nextColor();
                                 } else {
                                     active_model = &classic_model;
                                 }
@@ -359,7 +380,7 @@ int run() {
                         }
 
                         active_camera.zoom(new_zoom);
-                        camera_rectangle_link.get().rectangle = active_camera.box();
+                        // camera_rectangle_link.get().rectangle = active_camera.box();
                     },
                     [&](const Input::TextEvent &event) {},
                 },
@@ -384,14 +405,6 @@ int run() {
             flock.update(algorithm, dt);
         }
 
-        //if (render_quadtree_colored || render_quadtree_lines) {
-        //    const auto qt_flock_count_temp {static_cast<std::ptrdiff_t>(flock.count())};
-        //    const Boid* qt_flock_read_temp {flock.boids()};
-        //    for (std::ptrdiff_t i = 0; i < qt_flock_count_temp; ++i) {
-        //        quadtree.insert(i, qt_flock_read_temp[i].position);
-        //    }
-        //}
-
         #ifdef FLOX_DEBUG_TIMINGS
         auto update_delta = std::chrono::duration_cast<std::chrono::microseconds>(HostClock::now() - average_start).
             count();
@@ -411,18 +424,12 @@ int run() {
         #endif
 
         // Rendering
+        world_block.view(static_camera.data());
+        world_block.update();
+        world_block.bind();
+
         if (render_boids || render_vision) {
             renderer.update(flock.boids());
-        }
-
-        if (render_quadtree_colored || render_quadtree_lines) {
-            quadtree_renderer.update(qt_algorithm->tree());
-            //quadtree_renderer.update(quadtree);
-            //quadtree.clear();
-        }
-
-        if (render_debug_rectangles) {
-            rectangle_renderer.update();
         }
 
         #ifdef FLOX_SHOW_DEBUG_INFO
@@ -437,27 +444,42 @@ int run() {
         }
         lwvl::clear();
 
-        if (render_quadtree_colored || render_quadtree_lines) {
-            quadtree_renderer.update_camera(static_camera);
-            quadtree_renderer.draw(render_quadtree_colored, render_quadtree_lines);
+        Render::Debug::QuadtreeWriter quadtree_color_writer{
+            {.mode = Render::DrawMode::Triangles}, qt_algorithm->tree()
+        };
+        if (render_quadtree_colored) {
+            debug_writers.emplace_back(&quadtree_color_writer);
         }
 
-        if (render_vision) {
-            vision_shader.update_camera(static_camera);
-            vision_shader.radius(Boid::cohesiveRadius);
-            FlockRenderer::draw(&vision_model, &vision_shader);
-            vision_shader.radius(Boid::disruptiveRadius);
-            FlockRenderer::draw(&vision_model, &vision_shader);
-        }
-
-        if (render_boids) {
-            active_shader->update_camera(static_camera);
-            FlockRenderer::draw(active_model, active_shader);
+        Render::Debug::QuadtreeWriter quadtree_line_writer{
+            {.mode = Render::DrawMode::Lines}, qt_algorithm->tree()
+        };
+        if (render_quadtree_lines) {
+            debug_writers.emplace_back(&quadtree_line_writer);
         }
 
         if (render_debug_rectangles) {
-            rectangle_renderer.update_camera(static_camera);
-            rectangle_renderer.draw();
+            debug_immediate.rect(bounding_box, glm::fvec4{1.0f, 1.0f, 1.0f, 1.0f});
+            debug_immediate.rect(active_camera.box(), glm::fvec4{1.0f, 1.0f, 1.0f, 1.0f});
+        }
+
+        // Always registered: when nothing was submitted it has no sections and costs nothing.
+        debug_writers.emplace_back(&debug_immediate);
+
+        buffer_allocator.update(render_tick);
+        debug_renderer.draw(debug_geometry.write(debug_writers));
+        debug_writers.clear();
+        debug_immediate.clear();
+
+        if (render_vision) {
+            vision_shader.radius(Boid::cohesiveRadius);
+            renderer.draw(&vision_model, &vision_shader);
+            vision_shader.radius(Boid::disruptiveRadius);
+            renderer.draw(&vision_model, &vision_shader);
+        }
+
+        if (render_boids) {
+            renderer.draw(active_model, active_shader);
         }
 
         window.swap_buffers();
@@ -492,6 +514,8 @@ int run() {
             #endif
             frame_count = 0;
         }
+
+        ++render_tick;
     }
 
     return 0;
@@ -516,7 +540,7 @@ int main()
 {
     try {
         return run();
-    } catch (const std::bad_alloc &e) {
+    } catch (const std::bad_alloc &_) {
         std::cerr << "Unable to allocate memory for program. Exiting." << std::endl;
         return -1;
     } catch (const std::exception &e) {

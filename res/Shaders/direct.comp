@@ -117,6 +117,7 @@ void main() {
         separation = steer(separation, velocity);
     }
 
+    // Weights are copies of Boid's (primadonna, alignment, cohesion, separation, speed), not uniforms.
     const vec2 acceleration = vec2(
         center_steer * 0.4000
         + alignment  * 0.3750

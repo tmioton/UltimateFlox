@@ -11,7 +11,9 @@ lwvl::VertexArray::ID::~ID() {
     glDeleteVertexArrays(1, &id);
 }
 
-void lwvl::VertexArray::_format(GLuint vao, GLuint index, uint8_t dimensions, lwvl::ByteFormat type, GLuint offset) {
+void lwvl::VertexArray::_format(
+    const GLuint vao, const GLuint index, const uint8_t dimensions, ByteFormat type, const GLuint offset
+) {
     switch (type) {
         case ByteFormat::Int:
         case ByteFormat::Int_2_10_10_10:
@@ -42,22 +44,27 @@ void lwvl::VertexArray::clear() {
     glBindVertexArray(0);
 }
 
-void lwvl::VertexArray::array(lwvl::Buffer const &buffer, GLuint binding, GLintptr offset, GLsizei stride) {
+void lwvl::VertexArray::array(
+    Buffer const &buffer, const GLuint binding, const GLintptr offset, const GLsizei stride
+) {
     glVertexArrayVertexBuffer(id(), binding, buffer.id(), offset, stride);
 }
 
-void lwvl::VertexArray::element(lwvl::Buffer const &buffer) {
+void lwvl::VertexArray::element(Buffer const &buffer) {
     glVertexArrayElementBuffer(id(), buffer.id());
 }
 
-void lwvl::VertexArray::attribute(GLuint attribute, uint8_t dimensions, lwvl::ByteFormat type, GLuint offset) {
+void lwvl::VertexArray::attribute(
+    const GLuint attribute, const uint8_t dimensions, const ByteFormat type, const GLuint offset
+) {
     const GLuint vao = id();
-    glEnableVertexArrayAttrib(vao, attribute);  // One would assume setting a format enables it.
+    glEnableVertexArrayAttrib(vao, attribute); // One would assume setting a format enables it.
     _format(vao, attribute, dimensions, type, offset);
 }
 
 void lwvl::VertexArray::attribute(
-    GLuint binding, GLuint attribute, uint8_t dimensions, lwvl::ByteFormat type, GLuint offset
+    const GLuint binding, const GLuint attribute, const uint8_t dimensions, const ByteFormat type,
+    const GLuint offset
 ) {
     const GLuint vao = id();
     glEnableVertexArrayAttrib(vao, attribute);
@@ -65,23 +72,23 @@ void lwvl::VertexArray::attribute(
     glVertexArrayAttribBinding(vao, attribute, binding);
 }
 
-void lwvl::VertexArray::attach(GLuint binding, GLuint attribute) {
+void lwvl::VertexArray::attach(const GLuint binding, const GLuint attribute) {
     glVertexArrayAttribBinding(id(), attribute, binding);
 }
 
-void lwvl::VertexArray::divisor(GLuint binding, GLuint divisor) {
+void lwvl::VertexArray::divisor(const GLuint binding, const GLuint divisor) {
     glVertexArrayBindingDivisor(id(), binding, divisor);
 }
 
-void lwvl::VertexArray::enable(GLuint attribute) {
+void lwvl::VertexArray::enable(const GLuint attribute) {
     glEnableVertexArrayAttrib(id(), attribute);
 }
 
-void lwvl::VertexArray::disable(GLuint attribute) {
+void lwvl::VertexArray::disable(const GLuint attribute) {
     glDisableVertexArrayAttrib(id(), attribute);
 }
 
-void lwvl::VertexArray::drawArrays(lwvl::PrimitiveMode mode, int count) const {
+void lwvl::VertexArray::drawArrays(const PrimitiveMode mode, const int count, const int instances) const {
     GLint currentVAO;
     glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &currentVAO);
     glBindVertexArray(id());
@@ -93,15 +100,22 @@ void lwvl::VertexArray::drawArrays(lwvl::PrimitiveMode mode, int count) const {
     glBindVertexArray(currentVAO);
 }
 
-void lwvl::VertexArray::drawElements(lwvl::PrimitiveMode mode, int count, lwvl::ByteFormat type) const {
+void lwvl::VertexArray::drawElements(
+    const PrimitiveMode mode, const int count, const ByteFormat type, const int instances
+) const {
     GLint currentVAO;
     glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &currentVAO);
     glBindVertexArray(id());
     if (instances > 1) {
-        glDrawElementsInstanced(static_cast<GLenum>(mode), count, static_cast<GLenum>(type), nullptr, instances);
+        glDrawElementsInstanced(
+            static_cast<GLenum>(mode),
+            count,
+            static_cast<GLenum>(type),
+            nullptr,
+            static_cast<GLsizei>(instances)
+        );
     } else {
         glDrawElements(static_cast<GLenum>(mode), count, static_cast<GLenum>(type), nullptr);
     }
-    // Rebind the previous VAO
     glBindVertexArray(currentVAO);
 }

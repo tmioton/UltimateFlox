@@ -39,18 +39,12 @@ export_resources(
     DEPENDS
         boid.frag
         boid.vert
-        colorquadtree.frag
-        colorquadtree.vert
+        debug.vert
         default.frag
-        default.vert
-        quadtree.geom
-        quadtree.vert
-        rectangle.vert
-        rectangle.frag
         speeddebug.frag
         speeddebug.vert
         vision.vert
 
-        direct.compute
+        direct.comp
 )
 

@@ -6,25 +6,25 @@ GLuint lwvl::Framebuffer::ID::reserve() {
     return temp;
 }
 
-lwvl::Framebuffer::ID::ID(int id) : id(id), safe(false) {}
+lwvl::Framebuffer::ID::ID(const int id) : id(id), safe(false) {}
 
 lwvl::Framebuffer::ID::~ID() {
-    if (safe) glDeleteFramebuffers(1, &id);
+    if (safe) { glDeleteFramebuffers(1, &id); }
 }
 
 
-lwvl::Framebuffer::Framebuffer(int id) : m_offsite_id(std::make_shared<const lwvl::Framebuffer::ID>(id)) {}
+lwvl::Framebuffer::Framebuffer(int id) : m_offsite_id(std::make_shared<const ID>(id)) {}
 
 
 void lwvl::Framebuffer::bind() {
     glBindFramebuffer(GL_FRAMEBUFFER, id());
 }
 
-void lwvl::Framebuffer::attach(Attachment point, const Texture &texture, GLint level) {
+void lwvl::Framebuffer::attach(Attachment point, const Texture &texture, const GLint level) {
     glNamedFramebufferTexture(id(), static_cast<GLenum>(point), texture.id(), level);
 }
 
-void lwvl::Framebuffer::attachLayer(Attachment point, const Texture &texture, GLint level, GLint layer) {
+void lwvl::Framebuffer::attachLayer(Attachment point, const Texture &texture, const GLint level, const GLint layer) {
     glNamedFramebufferTextureLayer(id(), static_cast<GLenum>(point), texture.id(), level, layer);
 }
 
@@ -39,13 +39,13 @@ GLuint lwvl::Framebuffer::id() const {
 lwvl::Framebuffer lwvl::Framebuffer::activeDrawFramebuffer() {
     GLint draw = 0;
     glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
-    return lwvl::Framebuffer(draw);
+    return Framebuffer(draw);
 }
 
 lwvl::Framebuffer lwvl::Framebuffer::activeReadFramebuffer() {
     GLint read = 0;
     glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read);
-    return lwvl::Framebuffer(read);
+    return Framebuffer(read);
 }
 
 bool lwvl::Framebuffer::safe() {

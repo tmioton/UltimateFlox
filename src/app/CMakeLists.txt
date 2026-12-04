@@ -18,11 +18,18 @@ target_sources(
         Math/Rectangle.cppm
 
         # RENDER
+        Render/Debug/DebugCommon.cppm
+        Render/Debug/DebugGeometry.cppm
+        Render/Debug/DebugRenderer.cppm
+        Render/Debug/DebugWriter.cppm
+        Render/Debug/ImmediateWriter.cppm
+        Render/Debug/QuadtreeWriter.cppm
+
+        Render/BufferAllocator.cppm
+        Render/DrawList.cppm
         Render/FlockRenderer.cppm
-        Render/Geometry/Geometry.cppm
-        Render/Geometry/QuadtreeGeometry.cppm
-        Render/QuadtreeRenderer.cppm
-        Render/RectangleRenderer.cppm
+        Render/MapGuard.cppm
+        Render/WorldBlock.cppm
 
         # STRUCTURES
         Structures/DoubleBuffer.cppm

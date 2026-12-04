@@ -65,7 +65,6 @@ public:
 private:
     lwvl::PrimitiveMode m_drawMode;
 
-    // Tie this to a common Object allocator
     std::vector<float>        m_vertices;
     std::vector<unsigned int> m_indices;
 };
@@ -145,9 +144,8 @@ export constexpr std::array<unsigned int, 24> boxIndices{
 
 export class Model {
 public:
-    explicit Model(Object const &object, const size_t instances)
-        : mode(object.drawMode()), count(object.indexCount()), instances(instances) {
-        layout.instances = instances;
+    explicit Model(Object const &object)
+        : mode(object.drawMode()), count(static_cast<int>(object.indexCount())) {
         vertices.store(object.vertices());
         layout.array(vertices, 0, 0, 3 * sizeof(float));
         layout.attribute(0, 0, 3, lwvl::ByteFormat::Float, 0);
@@ -156,8 +154,8 @@ public:
         layout.element(indices);
     }
 
-    void draw() const {
-        layout.drawElements(mode, count, lwvl::ByteFormat::UnsignedInt);
+    void draw(const size_t instances) const {
+        layout.drawElements(mode, count, lwvl::ByteFormat::UnsignedInt, static_cast<int>(instances));
     }
 
     lwvl::VertexArray   layout;
@@ -165,7 +163,6 @@ public:
     lwvl::Buffer        indices;
     lwvl::PrimitiveMode mode;
     int32_t             count;
-    int32_t             instances = 0;
     int16_t             binding = 0;
     int16_t             attribute = 0;
 };
@@ -182,17 +179,9 @@ export class BoidShader {
 public:
     virtual ~BoidShader() = default;
 
-    void update_camera(const Camera &view) {
+    void draw(Model const *model, const int instances) const {
         control.bind();
-        lwvl::Uniform u_view{control.uniform("view")};
-        if (u_view.location() > -1) {
-            u_view.matrix4F(view.data());
-        }
-    }
-
-    void draw(Model const *model) const {
-        control.bind();
-        model->draw();
+        model->draw(instances);
         lwvl::Program::clear();
     }
 
@@ -203,7 +192,7 @@ protected:
 
 export class DefaultBoidShader : public BoidShader {
 public:
-    explicit DefaultBoidShader(Projection &proj) {
+    explicit DefaultBoidShader() {
         control.link(
             lwvl::VertexShader::readFile("Data/Shaders/boid.vert"),
             lwvl::FragmentShader::readFile("Data/Shaders/boid.frag")
@@ -211,29 +200,22 @@ public:
 
         control.bind();
         control.uniform("scale").setF(Boid::scale);
-        const Color color = BoidColors[m_color];
-        control.uniform("color").setF(color.r, color.g, color.b);
-        control.uniform("projection").matrix4F(std::span<const float, 16>(glm::value_ptr(proj), 16));
+        control.uniform("color").setF(1.0f, 1.0f, 1.0f);
     }
 
     ~DefaultBoidShader() override = default;
 
-    void nextColor() {
-        m_color = (m_color + 1) % BoidColorCount;
-        const Color color = BoidColors[m_color];
+    void setColor(const Color color) {
         control.bind();
         control.uniform("color").setF(color.r, color.g, color.b);
         lwvl::Program::clear();
     }
-
-protected:
-    uint8_t m_color = 0;
 };
 
 
 export class SpeedDebugShader : public BoidShader {
 public:
-    explicit SpeedDebugShader(Projection &proj) {
+    explicit SpeedDebugShader() {
         control.link(
             lwvl::VertexShader::readFile("Data/Shaders/speeddebug.vert"),
             lwvl::FragmentShader::readFile("Data/Shaders/speeddebug.frag")
@@ -241,7 +223,6 @@ public:
 
         control.bind();
         control.uniform("scale").setF(Boid::scale);
-        control.uniform("projection").matrix4F(std::span<const float, 16>(glm::value_ptr(proj), 16));
         control.uniform("maxSpeed").setF(Boid::maxSpeed);
     }
 
@@ -251,16 +232,11 @@ public:
 
 export class VisionShader : public BoidShader {
 public:
-    explicit VisionShader(Projection &proj) {
+    explicit VisionShader() {
         control.link(
             lwvl::VertexShader::readFile("Data/Shaders/vision.vert"),
             lwvl::FragmentShader::readFile("Data/Shaders/default.frag")
         );
-
-        control.bind();
-        control.uniform("color").setF(1.0f, 1.0f, 1.0f);
-        control.uniform("alpha").setF(0.30f);
-        control.uniform("projection").matrix4F(std::span<const float, 16>(glm::value_ptr(proj), 16));
     }
 
     ~VisionShader() override = default;
@@ -279,7 +255,11 @@ export class FlockRenderer {
 public:
     explicit FlockRenderer(const size_t size)
         : flockSize(size) {
-        data.store<float>(nullptr, size * sizeof(Boid), lwvl::bits::Dynamic | lwvl::bits::Client);
+        data.store<float>(
+            nullptr,
+            static_cast<GLsizeiptr>(size * sizeof(Boid)),
+            lwvl::bits::Dynamic | lwvl::bits::Client
+        );
     }
 
     void update(const std::span<const Boid> array) {
@@ -287,7 +267,11 @@ public:
     }
 
     void resize(const size_t size) {
-        data.store<float>(nullptr, size * sizeof(Boid), lwvl::bits::Dynamic | lwvl::bits::Client);
+        data.store<float>(
+            nullptr,
+            static_cast<GLsizeiptr>(size * sizeof(Boid)),
+            lwvl::bits::Dynamic | lwvl::bits::Client
+        );
         flockSize = size;
     }
 
@@ -295,8 +279,8 @@ public:
         attachBoidData(model, data);
     }
 
-    static void draw(Model const *model, BoidShader const *shader) {
-        shader->draw(model);
+    void draw(Model const *model, BoidShader const *shader) const {
+        shader->draw(model, static_cast<int>(flockSize));
     }
 
 private:

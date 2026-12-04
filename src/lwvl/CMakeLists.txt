@@ -12,7 +12,6 @@ add_library(
     src/Shader.cpp
     src/Texture.cpp
     src/VertexArray.cpp
-#    src/WorldBlock.cpp
 )
 
 target_include_directories(lwvl PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/extern")

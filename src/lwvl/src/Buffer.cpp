@@ -14,14 +14,14 @@ GLuint lwvl::Buffer::id() const {
     return m_offsite_id->id;
 }
 
-void lwvl::Buffer::bind(lwvl::Buffer::Target t) const {
+void lwvl::Buffer::bind(Target t) const {
     glBindBuffer(static_cast<GLenum>(t), id());
 }
 
-void lwvl::Buffer::bind(lwvl::Buffer::IndexedTarget t, GLuint index) const {
+void lwvl::Buffer::bind(IndexedTarget t, const GLuint index) const {
     glBindBufferBase(static_cast<GLenum>(t), index, id());
 }
 
-void lwvl::Buffer::clear(lwvl::Buffer::Target t) {
+void lwvl::Buffer::clear(Target t) {
     glBindBuffer(static_cast<GLenum>(t), 0);
 }
