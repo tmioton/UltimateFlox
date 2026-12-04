@@ -5,54 +5,54 @@
 
 
 /* ****** Uniform ****** */
-lwvl::Uniform::Uniform(const int location) : m_location(location) {}
+lwvl::Uniform::Uniform(const GLuint program_id, const int location) : m_program{program_id}, m_location{location} {}
 
 void lwvl::Uniform::setI(const GLint v0) {
-    glUniform1i(m_location, v0);
+    glProgramUniform1i(m_program, m_location, v0);
 }
 
 void lwvl::Uniform::setI(const GLint v0, const GLint v1) {
-    glUniform2i(m_location, v0, v1);
+    glProgramUniform2i(m_program, m_location, v0, v1);
 }
 
 void lwvl::Uniform::setI(const GLint v0, const GLint v1, const GLint v2) {
-    glUniform3i(m_location, v0, v1, v2);
+    glProgramUniform3i(m_program, m_location, v0, v1, v2);
 }
 
 void lwvl::Uniform::setI(const GLint v0, const GLint v1, const GLint v2, const GLint v3) {
-    glUniform4i(m_location, v0, v1, v2, v3);
+    glProgramUniform4i(m_program, m_location, v0, v1, v2, v3);
 }
 
 void lwvl::Uniform::setF(const GLfloat v0) {
-    glUniform1f(m_location, v0);
+    glProgramUniform1f(m_program, m_location, v0);
 }
 
 void lwvl::Uniform::setF(const GLfloat v0, const GLfloat v1) {
-    glUniform2f(m_location, v0, v1);
+    glProgramUniform2f(m_program, m_location, v0, v1);
 }
 
 void lwvl::Uniform::setF(const GLfloat v0, const GLfloat v1, const GLfloat v2) {
-    glUniform3f(m_location, v0, v1, v2);
+    glProgramUniform3f(m_program, m_location, v0, v1, v2);
 }
 
 void lwvl::Uniform::setF(const GLfloat v0, const GLfloat v1, const GLfloat v2, const GLfloat v3) {
-    glUniform4f(m_location, v0, v1, v2, v3);
+    glProgramUniform4f(m_program, m_location, v0, v1, v2, v3);
 }
 
 void lwvl::Uniform::setU(const GLuint v0) {
-    glUniform1ui(m_location, v0);
+    glProgramUniform1ui(m_program, m_location, v0);
 }
 
 void lwvl::Uniform::setU(const GLuint v0, const GLuint v1) {
-    glUniform2ui(m_location, v0, v1);
+    glProgramUniform2ui(m_program, m_location, v0, v1);
 }
 
 void lwvl::Uniform::setU(const GLuint v0, const GLuint v1, const GLuint v2) {
-    glUniform3ui(m_location, v0, v1, v2);
+    glProgramUniform3ui(m_program, m_location, v0, v1, v2);
 }
 
 void lwvl::Uniform::setU(const GLuint v0, const GLuint v1, const GLuint v2, const GLuint v3) {
-    glUniform4ui(m_location, v0, v1, v2, v3);
+    glProgramUniform4ui(m_program, m_location, v0, v1, v2, v3);
 }
 
 void lwvl::Uniform::matrix4F(const std::span<const float, 16> data) {
@@ -144,7 +144,7 @@ GLuint lwvl::Program::id() const {
 
 lwvl::Uniform lwvl::Program::uniform(const char *name) {
     int location = uniformLocation(name);
-    return Uniform(location);
+    return Uniform(m_offsite_id->id, location);
 }
 
 void lwvl::Program::link() {

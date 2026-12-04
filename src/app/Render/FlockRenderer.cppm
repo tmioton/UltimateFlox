@@ -198,7 +198,6 @@ public:
             lwvl::FragmentShader::readFile("Data/Shaders/boid.frag")
         );
 
-        control.bind();
         control.uniform("scale").setF(Boid::scale);
         control.uniform("color").setF(1.0f, 1.0f, 1.0f);
     }
@@ -206,7 +205,6 @@ public:
     ~DefaultBoidShader() override = default;
 
     void setColor(const Color color) {
-        control.bind();
         control.uniform("color").setF(color.r, color.g, color.b);
         lwvl::Program::clear();
     }
@@ -221,7 +219,6 @@ public:
             lwvl::FragmentShader::readFile("Data/Shaders/speeddebug.frag")
         );
 
-        control.bind();
         control.uniform("scale").setF(Boid::scale);
         control.uniform("maxSpeed").setF(Boid::maxSpeed);
     }
@@ -242,7 +239,6 @@ public:
     ~VisionShader() override = default;
 
     void radius(const float radius) {
-        control.bind();
         control.uniform("scale").setF(radius);
     }
 

@@ -647,12 +647,13 @@ namespace lwvl {
     };
 
     class Uniform {
-        GLint m_location = -1;
+        GLuint m_program {0};
+        GLint m_location {-1};
 
     public:
         Uniform() = default;
 
-        explicit Uniform(GLint location);
+        explicit Uniform(GLuint program_id, GLint location);
 
         Uniform(Uniform const &) = default;
 
